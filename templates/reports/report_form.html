@@ -13,15 +13,15 @@
     {{ form.non_field_errors }}
 
     <fieldset>
-      <legend>{{ form.service_done.label }}</legend>
-      {{ form.service_done.errors }}
-      <div class="choice-grid">{{ form.service_done }}</div>
+      <legend>{{ form.service_went_normally.label }}</legend>
+      {{ form.service_went_normally.errors }}
+      <div class="choice-grid">{{ form.service_went_normally }}</div>
     </fieldset>
 
     <fieldset>
-      <legend>{{ form.client_well.label }}</legend>
-      {{ form.client_well.errors }}
-      <div class="choice-grid">{{ form.client_well }}</div>
+      <legend>{{ form.client_seemed_well.label }}</legend>
+      {{ form.client_seemed_well.errors }}
+      <div class="choice-grid">{{ form.client_seemed_well }}</div>
     </fieldset>
 
     <label for="{{ form.comment.id_for_label }}">{{ form.comment.label }}</label>

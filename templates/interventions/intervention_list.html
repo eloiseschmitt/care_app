@@ -14,7 +14,7 @@
           <div>
             <h2>{{ intervention.client }}</h2>
             <p>{{ intervention.scheduled_at|date:"d/m/Y H:i" }}</p>
-            <p>{{ intervention.title }}</p>
+            <p>{{ intervention.get_status_display }}</p>
           </div>
           <a class="primary-button" href="{% url 'create_report' intervention.id %}">
             Remplir

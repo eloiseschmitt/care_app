@@ -1,25 +1,24 @@
 from django import forms
 
-from apps.reports.models import InterventionReport
+from apps.reports.models import ClientWellbeing, InterventionReport
 
 
 class InterventionReportForm(forms.ModelForm):
-    service_done = forms.TypedChoiceField(
+    service_went_normally = forms.TypedChoiceField(
         choices=[("true", "Oui"), ("false", "Non")],
         coerce=lambda value: value == "true",
         widget=forms.RadioSelect,
         label="Prestation effectuée normalement ?",
     )
-    client_well = forms.TypedChoiceField(
-        choices=[("true", "Oui"), ("false", "Non")],
-        coerce=lambda value: value == "true",
+    client_seemed_well = forms.ChoiceField(
+        choices=ClientWellbeing.choices,
         widget=forms.RadioSelect,
-        label="La personne va bien ?",
+        label="Comment va la personne ?",
     )
 
     class Meta:
         model = InterventionReport
-        fields = ["service_done", "client_well", "comment"]
+        fields = ["service_went_normally", "client_seemed_well", "comment"]
         labels = {
             "comment": "Commentaire",
         }

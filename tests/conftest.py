@@ -19,7 +19,11 @@ def worker(user):
 
 @pytest.fixture
 def client_record(db):
-    return Client.objects.create(first_name="Alice", last_name="Martin")
+    return Client.objects.create(
+        first_name="Alice",
+        last_name="Martin",
+        address="1 rue de Paris",
+    )
 
 
 @pytest.fixture

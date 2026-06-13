@@ -2,23 +2,28 @@ from dataclasses import dataclass
 from typing import cast
 
 from django.db import transaction
+from django.utils import timezone
 
-from apps.interventions.models import Intervention
+from apps.interventions.models import Intervention, InterventionStatus
 from apps.notifications.services import send_alert_email
-from apps.reports.models import AlertLevel, InterventionReport
+from apps.reports.models import AlertLevel, ClientWellbeing, InterventionReport
 
 
 @dataclass(frozen=True)
 class ReportInput:
-    service_done: bool
-    client_well: bool
+    service_went_normally: bool | None
+    client_seemed_well: ClientWellbeing
     comment: str = ""
 
 
 def calculate_alert_level(data: ReportInput) -> AlertLevel:
-    if not data.client_well:
+    if data.client_seemed_well == ClientWellbeing.NOT_WELL:
         return cast(AlertLevel, AlertLevel.URGENT)
-    if not data.service_done or data.comment.strip():
+    if (
+        data.client_seemed_well == ClientWellbeing.TO_MONITOR
+        or data.service_went_normally is False
+        or data.comment.strip()
+    ):
         return cast(AlertLevel, AlertLevel.WATCH)
     return cast(AlertLevel, AlertLevel.NORMAL)
 
@@ -32,8 +37,9 @@ def build_alert_email(report: InterventionReport) -> tuple[str, str]:
             f"Intervenant: {intervention.worker}",
             f"Prestation: {intervention.scheduled_at:%d/%m/%Y %H:%M}",
             f"Niveau: {report.get_alert_level_display()}",
-            f"Prestation effectuée: {'oui' if report.service_done else 'non'}",
-            f"Personne en forme: {'oui' if report.client_well else 'non'}",
+            "Prestation normale: "
+            f"{'oui' if report.service_went_normally else 'non'}",
+            f"État de la personne: {report.get_client_seemed_well_display()}",
             f"Commentaire: {report.comment or '-'}",
         ],
     )
@@ -48,17 +54,18 @@ def create_intervention_report(
     alert_level = calculate_alert_level(data)
     report = InterventionReport.objects.create(
         intervention=intervention,
-        service_done=data.service_done,
-        client_well=data.client_well,
+        service_went_normally=data.service_went_normally,
+        client_seemed_well=data.client_seemed_well,
         comment=data.comment.strip(),
         alert_level=alert_level,
     )
-    intervention.is_completed = True
-    intervention.save(update_fields=["is_completed"])
+    intervention.status = InterventionStatus.COMPLETED
+    intervention.save(update_fields=["status"])
 
     if alert_level != AlertLevel.NORMAL:
         subject, body = build_alert_email(report)
-        report.email_sent = send_alert_email(subject, body)
-        report.save(update_fields=["email_sent"])
+        if send_alert_email(subject, body):
+            report.email_sent_at = timezone.now()
+            report.save(update_fields=["email_sent_at"])
 
     return report

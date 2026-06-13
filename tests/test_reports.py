@@ -1,7 +1,8 @@
 import pytest
 from django.core import mail
 
-from apps.reports.models import AlertLevel, InterventionReport
+from apps.interventions.models import InterventionStatus
+from apps.reports.models import AlertLevel, ClientWellbeing, InterventionReport
 from apps.reports.services import (
     ReportInput,
     calculate_alert_level,
@@ -12,13 +13,42 @@ from apps.reports.services import (
 @pytest.mark.parametrize(
     ("data", "expected"),
     [
-        (ReportInput(service_done=True, client_well=True), AlertLevel.NORMAL),
-        (ReportInput(service_done=False, client_well=True), AlertLevel.WATCH),
         (
-            ReportInput(service_done=True, client_well=True, comment="À revoir"),
+            ReportInput(
+                service_went_normally=True,
+                client_seemed_well=ClientWellbeing.WELL,
+            ),
+            AlertLevel.NORMAL,
+        ),
+        (
+            ReportInput(
+                service_went_normally=False,
+                client_seemed_well=ClientWellbeing.WELL,
+            ),
             AlertLevel.WATCH,
         ),
-        (ReportInput(service_done=True, client_well=False), AlertLevel.URGENT),
+        (
+            ReportInput(
+                service_went_normally=True,
+                client_seemed_well=ClientWellbeing.WELL,
+                comment="À revoir",
+            ),
+            AlertLevel.WATCH,
+        ),
+        (
+            ReportInput(
+                service_went_normally=True,
+                client_seemed_well=ClientWellbeing.TO_MONITOR,
+            ),
+            AlertLevel.WATCH,
+        ),
+        (
+            ReportInput(
+                service_went_normally=True,
+                client_seemed_well=ClientWellbeing.NOT_WELL,
+            ),
+            AlertLevel.URGENT,
+        ),
     ],
 )
 def test_calculate_alert_level(data, expected):
@@ -32,13 +62,16 @@ def test_create_normal_report_does_not_send_email(settings, intervention):
 
     report = create_intervention_report(
         intervention,
-        ReportInput(service_done=True, client_well=True),
+        ReportInput(
+            service_went_normally=True,
+            client_seemed_well=ClientWellbeing.WELL,
+        ),
     )
 
     intervention.refresh_from_db()
     assert report.alert_level == AlertLevel.NORMAL
-    assert report.email_sent is False
-    assert intervention.is_completed is True
+    assert report.email_sent_at is None
+    assert intervention.status == InterventionStatus.COMPLETED
     assert len(mail.outbox) == 0
 
 
@@ -49,11 +82,15 @@ def test_create_alert_report_sends_email(settings, intervention):
 
     report = create_intervention_report(
         intervention,
-        ReportInput(service_done=True, client_well=False, comment="Chute signalée"),
+        ReportInput(
+            service_went_normally=True,
+            client_seemed_well=ClientWellbeing.NOT_WELL,
+            comment="Chute signalée",
+        ),
     )
 
     assert report.alert_level == AlertLevel.URGENT
-    assert report.email_sent is True
+    assert report.email_sent_at is not None
     assert len(mail.outbox) == 1
     assert "Alerte prestation" in mail.outbox[0].subject
     assert "Chute signalée" in mail.outbox[0].body
@@ -66,8 +103,8 @@ def test_report_form_creates_report(client, user, intervention):
     response = client.post(
         f"/reports/interventions/{intervention.id}/new/",
         {
-            "service_done": "true",
-            "client_well": "true",
+            "service_went_normally": "true",
+            "client_seemed_well": ClientWellbeing.WELL,
             "comment": "",
         },
     )
