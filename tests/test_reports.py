@@ -33,7 +33,7 @@ from apps.reports.services import (
                 client_seemed_well=ClientWellbeing.WELL,
                 comment="À revoir",
             ),
-            AlertLevel.WATCH,
+            AlertLevel.NORMAL,
         ),
         (
             ReportInput(
@@ -75,25 +75,52 @@ def test_create_normal_report_does_not_send_email(settings, intervention):
     assert len(mail.outbox) == 0
 
 
+@pytest.mark.parametrize(
+    ("data", "expected_alert_level"),
+    [
+        (
+            ReportInput(
+                service_went_normally=False,
+                client_seemed_well=ClientWellbeing.WELL,
+                comment="Prestation écourtée",
+            ),
+            AlertLevel.WATCH,
+        ),
+        (
+            ReportInput(
+                service_went_normally=True,
+                client_seemed_well=ClientWellbeing.TO_MONITOR,
+                comment="Fatigue inhabituelle",
+            ),
+            AlertLevel.WATCH,
+        ),
+        (
+            ReportInput(
+                service_went_normally=False,
+                client_seemed_well=ClientWellbeing.NOT_WELL,
+                comment="Chute signalée",
+            ),
+            AlertLevel.URGENT,
+        ),
+    ],
+)
 @pytest.mark.django_db
-def test_create_alert_report_sends_email(settings, intervention):
+def test_create_alert_report_sends_email(
+    settings,
+    intervention,
+    data,
+    expected_alert_level,
+):
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     settings.ALERT_RECIPIENT_EMAIL = "team@example.com"
 
-    report = create_intervention_report(
-        intervention,
-        ReportInput(
-            service_went_normally=True,
-            client_seemed_well=ClientWellbeing.NOT_WELL,
-            comment="Chute signalée",
-        ),
-    )
+    report = create_intervention_report(intervention, data)
 
-    assert report.alert_level == AlertLevel.URGENT
+    assert report.alert_level == expected_alert_level
     assert report.email_sent_at is not None
     assert len(mail.outbox) == 1
     assert "Alerte prestation" in mail.outbox[0].subject
-    assert "Chute signalée" in mail.outbox[0].body
+    assert data.comment in mail.outbox[0].body
 
 
 @pytest.mark.django_db

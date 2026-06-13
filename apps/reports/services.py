@@ -22,7 +22,6 @@ def calculate_alert_level(data: ReportInput) -> AlertLevel:
     if (
         data.client_seemed_well == ClientWellbeing.TO_MONITOR
         or data.service_went_normally is False
-        or data.comment.strip()
     ):
         return cast(AlertLevel, AlertLevel.WATCH)
     return cast(AlertLevel, AlertLevel.NORMAL)
