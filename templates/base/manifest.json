@@ -1,0 +1,16 @@
+{% load static %}
+{
+  "name": "Care App",
+  "short_name": "Care",
+  "start_url": "{% url 'intervention_list' %}",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "{% static 'icons/icon.svg' %}",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

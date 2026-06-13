@@ -1,0 +1,34 @@
+{% extends "base/base.html" %}
+
+{% block title %}Compte rendu - Care App{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <h1>Compte rendu</h1>
+    <p>{{ intervention.client }} · {{ intervention.scheduled_at|date:"d/m/Y H:i" }}</p>
+  </section>
+
+  <form method="post" class="form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <fieldset>
+      <legend>{{ form.service_done.label }}</legend>
+      {{ form.service_done.errors }}
+      <div class="choice-grid">{{ form.service_done }}</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ form.client_well.label }}</legend>
+      {{ form.client_well.errors }}
+      <div class="choice-grid">{{ form.client_well }}</div>
+    </fieldset>
+
+    <label for="{{ form.comment.id_for_label }}">{{ form.comment.label }}</label>
+    {{ form.comment }}
+    <p class="help">{{ form.comment.help_text }}</p>
+    {{ form.comment.errors }}
+
+    <button class="primary-button full-width" type="submit">Envoyer</button>
+  </form>
+{% endblock %}

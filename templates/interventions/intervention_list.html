@@ -1,0 +1,31 @@
+{% extends "base/base.html" %}
+
+{% block title %}Prestations - Care App{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <h1>Prestations à renseigner</h1>
+  </section>
+
+  {% if interventions %}
+    <div class="list">
+      {% for intervention in interventions %}
+        <article class="item">
+          <div>
+            <h2>{{ intervention.client }}</h2>
+            <p>{{ intervention.scheduled_at|date:"d/m/Y H:i" }}</p>
+            <p>{{ intervention.title }}</p>
+          </div>
+          <a class="primary-button" href="{% url 'create_report' intervention.id %}">
+            Remplir
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="empty-state">
+      <h2>Aucune prestation en attente</h2>
+      <p>Les comptes rendus restants apparaîtront ici.</p>
+    </section>
+  {% endif %}
+{% endblock %}
