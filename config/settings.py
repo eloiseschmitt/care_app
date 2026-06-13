@@ -29,11 +29,11 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "apps.clients",
-    "apps.workers",
-    "apps.interventions",
-    "apps.reports",
-    "apps.notifications",
+    "apps.clients.apps.ClientsConfig",
+    "apps.workers.apps.WorkersConfig",
+    "apps.interventions.apps.InterventionsConfig",
+    "apps.reports.apps.ReportsConfig",
+    "apps.notifications.apps.NotificationsConfig",
 ]
 
 MIDDLEWARE = [
