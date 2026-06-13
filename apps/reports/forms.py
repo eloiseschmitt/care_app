@@ -8,19 +8,23 @@ class InterventionReportForm(forms.ModelForm):
         choices=[("true", "Oui"), ("false", "Non")],
         coerce=lambda value: value == "true",
         widget=forms.RadioSelect,
-        label="Prestation effectuée normalement ?",
+        label="La prestation s’est-elle passée normalement ?",
     )
     client_seemed_well = forms.ChoiceField(
-        choices=ClientWellbeing.choices,
+        choices=[
+            (ClientWellbeing.WELL, "Oui"),
+            (ClientWellbeing.TO_MONITOR, "À surveiller"),
+            (ClientWellbeing.NOT_WELL, "Non"),
+        ],
         widget=forms.RadioSelect,
-        label="Comment va la personne ?",
+        label="La personne vous a-t-elle semblé en forme ?",
     )
 
     class Meta:
         model = InterventionReport
         fields = ["service_went_normally", "client_seemed_well", "comment"]
         labels = {
-            "comment": "Commentaire",
+            "comment": "Commentaire à nous remonter ?",
         }
         help_texts = {
             "comment": "Ajoutez uniquement les informations utiles au suivi.",

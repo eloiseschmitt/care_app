@@ -2,6 +2,7 @@ import pytest
 from django.core import mail
 
 from apps.interventions.models import InterventionStatus
+from apps.reports.forms import InterventionReportForm
 from apps.reports.models import AlertLevel, ClientWellbeing, InterventionReport
 from apps.reports.services import (
     ReportInput,
@@ -121,6 +122,38 @@ def test_create_alert_report_sends_email(
     assert len(mail.outbox) == 1
     assert "Alerte prestation" in mail.outbox[0].subject
     assert data.comment in mail.outbox[0].body
+
+
+def test_intervention_report_form_is_mobile_first_and_simple():
+    form = InterventionReportForm()
+
+    assert list(form.fields) == [
+        "service_went_normally",
+        "client_seemed_well",
+        "comment",
+    ]
+    assert "alert_level" not in form.fields
+    assert "email_sent_at" not in form.fields
+    assert form.fields["service_went_normally"].label == (
+        "La prestation s’est-elle passée normalement ?"
+    )
+    assert form.fields["client_seemed_well"].label == (
+        "La personne vous a-t-elle semblé en forme ?"
+    )
+    assert form.fields["comment"].label == "Commentaire à nous remonter ?"
+    assert form.fields["comment"].required is False
+    assert form.fields["service_went_normally"].widget.__class__.__name__ == (
+        "RadioSelect"
+    )
+    assert form.fields["client_seemed_well"].widget.__class__.__name__ == (
+        "RadioSelect"
+    )
+    assert form.fields["comment"].widget.__class__.__name__ == "Textarea"
+    assert list(form.fields["client_seemed_well"].choices) == [
+        (ClientWellbeing.WELL, "Oui"),
+        (ClientWellbeing.TO_MONITOR, "À surveiller"),
+        (ClientWellbeing.NOT_WELL, "Non"),
+    ]
 
 
 @pytest.mark.django_db
