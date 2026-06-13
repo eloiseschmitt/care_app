@@ -1,8 +1,9 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
-from apps.interventions.models import Intervention, InterventionStatus
+from apps.interventions.models import Intervention
 from apps.reports.forms import InterventionReportForm
+from apps.reports.models import InterventionReport
 from apps.reports.services import ReportInput, create_intervention_report
 
 
@@ -12,8 +13,16 @@ def create_report(request, intervention_id: int):
         Intervention.objects.select_related("client", "worker", "worker__user"),
         id=intervention_id,
         worker__user=request.user,
-        status=InterventionStatus.SCHEDULED,
     )
+    existing_report = InterventionReport.objects.filter(
+        intervention=intervention,
+    ).first()
+    if existing_report is not None:
+        return render(
+            request,
+            "reports/report_already_exists.html",
+            {"intervention": intervention, "report": existing_report},
+        )
 
     if request.method == "POST":
         form = InterventionReportForm(request.POST)

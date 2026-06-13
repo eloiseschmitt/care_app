@@ -1,7 +1,10 @@
 import pytest
+from django.contrib.auth.models import User
 from django.core import mail
+from django.utils import timezone
 
-from apps.interventions.models import InterventionStatus
+from apps.clients.models import Client
+from apps.interventions.models import Intervention, InterventionStatus
 from apps.reports.forms import InterventionReportForm
 from apps.reports.models import AlertLevel, ClientWellbeing, InterventionReport
 from apps.reports.services import (
@@ -9,6 +12,7 @@ from apps.reports.services import (
     calculate_alert_level,
     create_intervention_report,
 )
+from apps.workers.models import Worker
 
 
 @pytest.mark.parametrize(
@@ -161,7 +165,7 @@ def test_report_form_creates_report(client, user, intervention):
     client.login(username="worker", password="password")
 
     response = client.post(
-        f"/reports/interventions/{intervention.id}/new/",
+        f"/interventions/{intervention.id}/report/",
         {
             "service_went_normally": "true",
             "client_seemed_well": ClientWellbeing.WELL,
@@ -174,8 +178,91 @@ def test_report_form_creates_report(client, user, intervention):
 
 
 @pytest.mark.django_db
+def test_report_view_calls_report_service(client, user, intervention, monkeypatch):
+    client.login(username="worker", password="password")
+    service_call = {}
+
+    def fake_create_intervention_report(intervention, data):
+        service_call["intervention"] = intervention
+        service_call["data"] = data
+        return None
+
+    monkeypatch.setattr(
+        "apps.reports.views.create_intervention_report",
+        fake_create_intervention_report,
+    )
+
+    response = client.post(
+        f"/interventions/{intervention.id}/report/",
+        {
+            "service_went_normally": "false",
+            "client_seemed_well": ClientWellbeing.TO_MONITOR,
+            "comment": "Fatigue inhabituelle",
+        },
+    )
+
+    assert response.status_code == 302
+    assert response["Location"] == "/reports/thanks/"
+    assert service_call["intervention"] == intervention
+    assert service_call["data"] == ReportInput(
+        service_went_normally=False,
+        client_seemed_well=ClientWellbeing.TO_MONITOR,
+        comment="Fatigue inhabituelle",
+    )
+
+
+@pytest.mark.django_db
 def test_report_form_requires_login(client, intervention):
-    response = client.get(f"/reports/interventions/{intervention.id}/new/")
+    response = client.get(f"/interventions/{intervention.id}/report/")
 
     assert response.status_code == 302
     assert "/login/" in response["Location"]
+
+
+@pytest.mark.django_db
+def test_report_form_rejects_unassigned_intervention(client, user):
+    other_user = User.objects.create_user(username="other", password="password")
+    other_worker = Worker.objects.create(user=other_user)
+    client_record = Client.objects.create(
+        first_name="Jeanne",
+        last_name="Dupont",
+        address="2 rue de Lyon",
+    )
+    intervention = Intervention.objects.create(
+        client=client_record,
+        worker=other_worker,
+        scheduled_at=timezone.now(),
+    )
+    client.login(username="worker", password="password")
+
+    response = client.get(f"/interventions/{intervention.id}/report/")
+
+    assert response.status_code == 404
+
+
+@pytest.mark.django_db
+def test_report_form_shows_existing_report_without_duplicate(
+    client,
+    user,
+    intervention,
+):
+    InterventionReport.objects.create(
+        intervention=intervention,
+        service_went_normally=True,
+        client_seemed_well=ClientWellbeing.WELL,
+        alert_level=AlertLevel.NORMAL,
+    )
+    client.login(username="worker", password="password")
+
+    response = client.post(
+        f"/interventions/{intervention.id}/report/",
+        {
+            "service_went_normally": "false",
+            "client_seemed_well": ClientWellbeing.NOT_WELL,
+            "comment": "Tentative doublon",
+        },
+    )
+
+    assert response.status_code == 200
+    assert "Compte rendu déjà rempli".encode() in response.content
+    assert InterventionReport.objects.filter(intervention=intervention).count() == 1
