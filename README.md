@@ -32,6 +32,42 @@ uv run python manage.py runserver
 
 L'application est ensuite disponible sur http://127.0.0.1:8000/.
 
+## Installation mobile PWA
+
+La PWA minimale permet l'ajout à l'écran d'accueil. Elle utilise :
+
+- un manifest sur `/manifest.json` ;
+- un `start_url` vers `/app/` ;
+- un affichage `standalone` ;
+- des icônes placeholders ;
+- les meta tags mobiles dans le template de base.
+
+Il n'y a pas de service worker pour le moment, donc pas de mode hors-ligne. Ce choix évite de
+mettre en cache des pages ou formulaires POST de façon risquée pendant le POC.
+
+### Tester sur Android
+
+1. Lancer le serveur Django.
+2. Ouvrir l'application dans Chrome sur le téléphone.
+3. Se connecter ou créer un compte intervenant.
+4. Ouvrir le menu Chrome.
+5. Choisir `Ajouter à l'écran d'accueil` ou `Installer l'application`.
+6. Lancer l'application depuis l'icône créée et vérifier qu'elle démarre sur `/app/`.
+
+En développement local, le téléphone doit pouvoir joindre la machine de développement. Utiliser
+l'adresse IP locale de l'ordinateur et ajouter cette adresse dans `ALLOWED_HOSTS` si nécessaire.
+
+### Tester sur iPhone
+
+1. Ouvrir l'application dans Safari sur l'iPhone.
+2. Se connecter ou créer un compte intervenant.
+3. Toucher le bouton de partage.
+4. Choisir `Sur l'écran d'accueil`.
+5. Valider l'ajout.
+6. Lancer l'application depuis l'icône créée et vérifier qu'elle démarre sur `/app/`.
+
+Sur iOS, l'installation PWA doit être faite depuis Safari.
+
 ## Commandes utiles
 
 ```bash
