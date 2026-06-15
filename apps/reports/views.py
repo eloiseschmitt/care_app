@@ -13,6 +13,7 @@ def create_report(request, intervention_id: int):
         Intervention.objects.select_related("client", "worker", "worker__user"),
         id=intervention_id,
         worker__user=request.user,
+        worker__is_active=True,
     )
     existing_report = InterventionReport.objects.filter(
         intervention=intervention,

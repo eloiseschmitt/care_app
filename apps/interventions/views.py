@@ -18,9 +18,10 @@ def _get_active_worker(user):
 
 @login_required
 def intervention_list(request):
+    worker = _get_active_worker(request.user)
     interventions = (
         Intervention.objects.select_related("client", "worker", "worker__user")
-        .filter(worker__user=request.user, status=InterventionStatus.SCHEDULED)
+        .filter(worker=worker, status=InterventionStatus.SCHEDULED)
         .order_by("scheduled_at")
     )
     return render(

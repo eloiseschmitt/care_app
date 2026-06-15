@@ -12,7 +12,10 @@
       {{ form.username }}
       <label for="{{ form.password.id_for_label }}">Mot de passe</label>
       {{ form.password }}
-      <button class="primary-button" type="submit">Se connecter</button>
+      <button class="primary-button full-width" type="submit">Se connecter</button>
     </form>
+    <p class="auth-link">
+      <a href="{% url 'worker_signup' %}">Créer un compte intervenant</a>
+    </p>
   </section>
 {% endblock %}

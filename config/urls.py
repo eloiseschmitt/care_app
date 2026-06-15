@@ -4,17 +4,23 @@ from django.urls import include, path
 from django.views.generic import RedirectView, TemplateView
 
 from apps.interventions.views import worker_home
+from apps.workers.forms import WorkerAuthenticationForm
+from apps.workers.views import worker_signup
 
 urlpatterns = [
-    path("", RedirectView.as_view(pattern_name="intervention_list", permanent=False)),
+    path("", RedirectView.as_view(pattern_name="worker_home", permanent=False)),
     path("app/", worker_home, name="worker_home"),
     path("admin/", admin.site.urls),
     path(
         "accounts/login/",
-        auth_views.LoginView.as_view(template_name="registration/login.html"),
+        auth_views.LoginView.as_view(
+            authentication_form=WorkerAuthenticationForm,
+            template_name="registration/login.html",
+        ),
         name="login",
     ),
-    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("accounts/signup/", worker_signup, name="worker_signup"),
     path("interventions/", include("apps.interventions.urls")),
     path("reports/", include("apps.reports.urls")),
     path(

@@ -1,0 +1,42 @@
+{% extends "base/base.html" %}
+
+{% block title %}Créer un compte - Care App{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Créer un compte intervenant</h1>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+      {{ form.first_name }}
+      {{ form.first_name.errors }}
+
+      <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+      {{ form.last_name }}
+      {{ form.last_name.errors }}
+
+      <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+      {{ form.email }}
+      {{ form.email.errors }}
+
+      <label for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
+      {{ form.phone_number }}
+      {{ form.phone_number.errors }}
+
+      <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+      {{ form.password1 }}
+      {{ form.password1.errors }}
+
+      <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+      {{ form.password2 }}
+      {{ form.password2.errors }}
+
+      <button class="primary-button full-width" type="submit">Créer mon compte</button>
+    </form>
+    <p class="auth-link">
+      <a href="{% url 'login' %}">J’ai déjà un compte</a>
+    </p>
+  </section>
+{% endblock %}

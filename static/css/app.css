@@ -54,6 +54,16 @@ a {
   padding: 8px 0;
 }
 
+.auth-link {
+  margin: 18px 0 0;
+  text-align: center;
+}
+
+.auth-link a {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
 .page {
   margin: 0 auto;
   max-width: 680px;
