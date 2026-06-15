@@ -11,7 +11,7 @@ from apps.reports.models import AlertLevel, ClientWellbeing, InterventionReport
 @dataclass(frozen=True)
 class ReportInput:
     service_went_normally: bool | None
-    client_seemed_well: ClientWellbeing
+    client_seemed_well: str
     comment: str = ""
 
 

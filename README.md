@@ -77,7 +77,7 @@ uv run python manage.py runserver
 uv run python manage.py createsuperuser
 uv run pytest
 uv run ruff check .
-uv run black --check .
+uv run ruff format .
 uv run mypy .
 ```
 

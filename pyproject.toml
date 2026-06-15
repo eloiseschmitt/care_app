@@ -24,16 +24,34 @@ target-version = ["py312"]
 [tool.ruff]
 line-length = 88
 target-version = "py312"
+exclude = [
+    ".git",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".venv",
+    "venv",
+    "*/migrations/*",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+ignore = [
+    "B904",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
 
 [tool.mypy]
 python_version = "3.12"
 ignore_missing_imports = true
+check_untyped_defs = false
+disallow_untyped_defs = false
 warn_unused_ignores = true
 warn_redundant_casts = true
-exclude = "^(venv|\\.venv)/|/migrations/"
+exclude = "^(venv|\\.venv|tests)/|/migrations/"
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"

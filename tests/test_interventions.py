@@ -85,13 +85,9 @@ def test_worker_home_lists_eligible_interventions(client, user, worker):
 
     assert response.status_code == 200
     assert (
-        f"/interventions/{today_intervention.id}/report/".encode()
-        in response.content
+        f"/interventions/{today_intervention.id}/report/".encode() in response.content
     )
-    assert (
-        f"/interventions/{past_intervention.id}/report/".encode()
-        in response.content
-    )
+    assert f"/interventions/{past_intervention.id}/report/".encode() in response.content
     assert (
         f"/interventions/{future_intervention.id}/report/".encode()
         not in response.content

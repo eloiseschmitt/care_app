@@ -31,9 +31,7 @@ def create_report(request, intervention_id: int):
             create_intervention_report(
                 intervention=intervention,
                 data=ReportInput(
-                    service_went_normally=form.cleaned_data[
-                        "service_went_normally"
-                    ],
+                    service_went_normally=form.cleaned_data["service_went_normally"],
                     client_seemed_well=form.cleaned_data["client_seemed_well"],
                     comment=form.cleaned_data["comment"],
                 ),
