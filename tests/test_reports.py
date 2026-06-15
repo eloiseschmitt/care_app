@@ -216,7 +216,7 @@ def test_report_form_requires_login(client, intervention):
     response = client.get(f"/interventions/{intervention.id}/report/")
 
     assert response.status_code == 302
-    assert "/login/" in response["Location"]
+    assert "/accounts/login/" in response["Location"]
 
 
 @pytest.mark.django_db

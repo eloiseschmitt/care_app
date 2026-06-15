@@ -10,7 +10,7 @@ urlpatterns = [
     path("app/", worker_home, name="worker_home"),
     path("admin/", admin.site.urls),
     path(
-        "login/",
+        "accounts/login/",
         auth_views.LoginView.as_view(template_name="registration/login.html"),
         name="login",
     ),
