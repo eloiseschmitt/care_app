@@ -3,8 +3,11 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from django.views.generic import RedirectView, TemplateView
 
+from apps.interventions.views import worker_home
+
 urlpatterns = [
     path("", RedirectView.as_view(pattern_name="intervention_list", permanent=False)),
+    path("app/", worker_home, name="worker_home"),
     path("admin/", admin.site.urls),
     path(
         "login/",

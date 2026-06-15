@@ -6,7 +6,7 @@ urlpatterns = [
     path(
         "interventions/<int:intervention_id>/new/",
         views.create_report,
-        name="create_report",
+        name="legacy_create_report",
     ),
     path("thanks/", views.report_thanks, name="report_thanks"),
 ]

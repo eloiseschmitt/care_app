@@ -1,0 +1,70 @@
+{% extends "base/base.html" %}
+
+{% block title %}Accueil intervenant - Care App{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <h1>Vos interventions</h1>
+    <p>Les comptes rendus à remplir sont listés ici.</p>
+  </section>
+
+  <section class="dashboard-section">
+    <h2>Aujourd’hui</h2>
+    {% if todays_interventions %}
+      <div class="list">
+        {% for intervention in todays_interventions %}
+          <article class="item">
+            <div>
+              <h3>{{ intervention.client }}</h3>
+              <p>{{ intervention.scheduled_at|date:"H:i" }}</p>
+              {% if intervention.notes %}
+                <p>{{ intervention.notes }}</p>
+              {% endif %}
+            </div>
+            <a
+              class="primary-button"
+              href="{% url 'create_report' intervention.id %}"
+            >
+              Remplir le compte rendu
+            </a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <section class="empty-state">
+        <h3>Aucun compte rendu attendu aujourd’hui</h3>
+        <p>Les interventions restantes apparaîtront ici.</p>
+      </section>
+    {% endif %}
+  </section>
+
+  <section class="dashboard-section">
+    <h2>Passées sans compte rendu</h2>
+    {% if past_interventions_without_report %}
+      <div class="list">
+        {% for intervention in past_interventions_without_report %}
+          <article class="item">
+            <div>
+              <h3>{{ intervention.client }}</h3>
+              <p>{{ intervention.scheduled_at|date:"d/m/Y H:i" }}</p>
+              {% if intervention.notes %}
+                <p>{{ intervention.notes }}</p>
+              {% endif %}
+            </div>
+            <a
+              class="primary-button"
+              href="{% url 'create_report' intervention.id %}"
+            >
+              Remplir le compte rendu
+            </a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <section class="empty-state">
+        <h3>Aucun retard de compte rendu</h3>
+        <p>Les interventions passées non renseignées apparaîtront ici.</p>
+      </section>
+    {% endif %}
+  </section>
+{% endblock %}
