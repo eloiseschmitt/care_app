@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from apps.clients.models import Client as ClientModel
 from apps.interventions.models import Intervention
+from apps.interventions.services import get_worker_home_interventions
 from apps.reports.models import AlertLevel, ClientWellbeing, InterventionReport
 
 
@@ -97,3 +98,41 @@ def test_worker_home_lists_eligible_interventions(client, user, worker):
         not in response.content
     )
     assert response.content.count(b"Remplir le compte rendu") == 2
+
+
+@pytest.mark.django_db
+def test_worker_home_interventions_service_groups_eligible_records(worker):
+    client_record = ClientModel.objects.create(
+        first_name="Alice",
+        last_name="Martin",
+        address="1 rue de Paris",
+    )
+    now = timezone.now()
+    today_intervention = Intervention.objects.create(
+        client=client_record,
+        worker=worker,
+        scheduled_at=now,
+    )
+    past_intervention = Intervention.objects.create(
+        client=client_record,
+        worker=worker,
+        scheduled_at=now - timedelta(days=1),
+    )
+    reported_intervention = Intervention.objects.create(
+        client=client_record,
+        worker=worker,
+        scheduled_at=now,
+    )
+    InterventionReport.objects.create(
+        intervention=reported_intervention,
+        service_went_normally=True,
+        client_seemed_well=ClientWellbeing.WELL,
+        alert_level=AlertLevel.NORMAL,
+    )
+
+    grouped_interventions = get_worker_home_interventions(worker)
+
+    assert list(grouped_interventions.todays_interventions) == [today_intervention]
+    assert list(grouped_interventions.past_interventions_without_report) == [
+        past_intervention
+    ]

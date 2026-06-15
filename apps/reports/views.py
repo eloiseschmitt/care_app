@@ -1,7 +1,8 @@
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
-from apps.interventions.models import Intervention
+from apps.interventions.models import Intervention, InterventionStatus
 from apps.reports.forms import InterventionReportForm
 from apps.reports.models import InterventionReport
 from apps.reports.services import ReportInput, create_intervention_report
@@ -24,6 +25,8 @@ def create_report(request, intervention_id: int):
             "reports/report_already_exists.html",
             {"intervention": intervention, "report": existing_report},
         )
+    if intervention.status != InterventionStatus.SCHEDULED:
+        raise Http404("Cette intervention ne peut pas recevoir de compte rendu.")
 
     if request.method == "POST":
         form = InterventionReportForm(request.POST)

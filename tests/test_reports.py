@@ -241,6 +241,17 @@ def test_report_form_rejects_unassigned_intervention(client, user):
 
 
 @pytest.mark.django_db
+def test_report_form_rejects_non_scheduled_intervention(client, user, intervention):
+    intervention.status = InterventionStatus.CANCELED
+    intervention.save(update_fields=["status"])
+    client.login(username="worker", password="password")
+
+    response = client.get(f"/interventions/{intervention.id}/report/")
+
+    assert response.status_code == 404
+
+
+@pytest.mark.django_db
 def test_report_form_shows_existing_report_without_duplicate(
     client,
     user,
