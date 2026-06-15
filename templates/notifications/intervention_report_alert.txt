@@ -1,0 +1,7 @@
+Alerte compte rendu intervention
+
+Client: {{ intervention.client }}
+Intervenant: {{ intervention.worker }}
+Date d’intervention: {{ intervention.scheduled_at|date:"d/m/Y H:i" }}
+Niveau d’alerte: {{ report.get_alert_level_display }}
+Commentaire: {{ report.comment|default:"-" }}
